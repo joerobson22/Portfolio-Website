@@ -16,35 +16,55 @@
 <body>
   <div id="stage" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Joe Robson, home">
-      <span class="brand-name">Joe Robson</span>
-      <span class="brand-sub">Computer Science · Lancaster University</span>
-    </a>
-    <div class="top-right">
-    <nav class="nav" aria-label="Explore the room">
-      <button type="button" class="nav-btn" data-view="monitor">Projects</button>
-      <button type="button" class="nav-btn" data-view="shelves">Shelves</button>
-      <button type="button" class="nav-btn" data-view="gallery">Photos</button>
-      <button type="button" class="nav-btn" data-open="about">About</button>
-    </nav>
-    <div class="links">
-      <a class="icon-btn" id="link-github" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+  <!-- Top left: room navigation, icons only. -->
+  <nav class="panel nav" aria-label="Explore the room">
+    <button type="button" class="icon-btn nav-btn" data-view="monitor" aria-label="Projects" data-tip="Projects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6H4Z"/></svg>
+    </button>
+    <button type="button" class="icon-btn nav-btn" data-view="gallery" aria-label="Photos" data-tip="Photos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9.6l3.6-3.6 3 3 4.4-4.4L19 13.6V6H5Zm4.5 1.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z"/></svg>
+    </button>
+    <button type="button" class="icon-btn nav-btn" data-view="shelves" aria-label="Shelves" data-tip="Shelves">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v2H3v-2Zm0 8h18v2H3v-2Zm3-6h2v6H6v-6Zm10 0h2v6h-2v-6ZM6 4h3v6H6V4Zm4 2h2.5v4H10V6Zm5-1.5 3 1-1.4 4.5-3-1L15 4.5ZM9 14h4v4H9v-4Z"/></svg>
+    </button>
+    <button type="button" class="icon-btn nav-btn" data-open="about" aria-label="About" data-tip="About">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm0 8c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5Zm0 2c-3.4 0-6 1.6-6 3v1h12v-1c0-1.4-2.6-3-6-3Z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Top right: links, then sound on its own. -->
+  <div class="top-right">
+    <div class="panel links" aria-label="Links">
+      <a class="icon-btn" id="link-github" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-tip="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       </a>
-      <a class="icon-btn" id="link-linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+      <a class="icon-btn" id="link-linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-tip="LinkedIn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
       </a>
-      <a class="icon-btn" id="link-cv" target="_blank" rel="noopener noreferrer" aria-label="CV (PDF)" title="CV">
+      <a class="icon-btn" id="link-cv" target="_blank" rel="noopener noreferrer" aria-label="CV (PDF)" data-tip="CV">
         <span class="icon-text">CV</span>
       </a>
-      <button type="button" class="icon-btn" id="sound-toggle" aria-pressed="false" title="Sound">
-        <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12Zm-2.5-9v2.06a7 7 0 0 1 0 13.88V21a9 9 0 0 0 0-18Z"/></svg>
-        <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.59 3L19 9.59 17.59 8.17 15.17 10.6l-2.41-2.42-1.42 1.42L13.76 12l-2.42 2.41 1.42 1.42 2.41-2.42 2.42 2.42L19 14.41 16.59 12Z"/></svg>
-      </button>
     </div>
-    </div>
-  </header>
+    <button type="button" class="panel icon-btn sound-btn" id="sound-toggle" aria-pressed="false" data-tip="Sound">
+      <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12Zm-2.5-9v2.06a7 7 0 0 1 0 13.88V21a9 9 0 0 0 0-18Z"/></svg>
+      <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.59 3L19 9.59 17.59 8.17 15.17 10.6l-2.41-2.42-1.42 1.42L13.76 12l-2.42 2.41 1.42 1.42 2.41-2.42 2.42 2.42L19 14.41 16.59 12Z"/></svg>
+    </button>
+  </div>
+
+  <!-- Bottom left: name and where I study. -->
+  <a class="title" href="./" aria-label="Joe Robson, home">
+    <span class="title-name">Joe Robson</span>
+    <span class="title-tags">
+      <span class="tag">
+        <svg class="tag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.6 16.6-1.4 1.4L1.2 12l6-6 1.4 1.4L4 12l4.6 4.6Zm6.8 0L20 12l-4.6-4.6L16.8 6l6 6-6 6-1.4-1.4Z"/></svg>
+        Computer Science
+      </span>
+      <span class="tag">
+        <img class="tag-icon" src="images/logos/lancaster-shield.png" alt="" width="14" height="18">
+        Lancaster University
+      </span>
+    </span>
+  </a>
 
   <button type="button" class="back-btn" id="back" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 6.6 14 5.2 7.2 12l6.8 6.8 1.4-1.4L10 12z"/></svg>

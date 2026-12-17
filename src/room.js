@@ -1,47 +1,58 @@
-// The room shell: floor, walls, window, city view, rug and lighting.
+// The room: one long back wall you face head-on, with the photo wall on the
+// left, the window and desk in the middle and shelves on the right. The
+// side walls sit far outside the frame, so you feel inside the room.
 import * as THREE from 'three';
 import { box, mesh, std } from './util.js';
 import { woodFloor, cityscape, rug, glow, woodGrain } from './textures.js';
 
 export const ROOM = {
-  w: 6, // x from -3 to 3
-  d: 4.4, // z from -2.5 to 1.9
-  h: 2.9,
+  w: 16, // x from -8 to 8: wide enough that side walls never show
+  d: 9, // z from -2.5 to 6.5
+  h: 3.2,
   back: -2.5,
   thick: 0.14,
-  window: { x0: -1.2, x1: 1.2, y0: 1.0, y1: 2.35 },
+  window: { x0: -1.15, x1: 1.15, y0: 1.0, y1: 2.4 },
+  // The part of the back wall that holds things, used to frame the view.
+  content: { x0: -4.5, x1: 4.5, y0: 0.0, y1: 2.75 },
+};
+
+export const PALETTE = {
+  wall: '#2b2724',
+  wallTrim: '#3a342f',
+  ceiling: '#171513',
+  beige: '#d8c3a5',
 };
 
 export function buildRoom(scene) {
   const { w, d, h, back, thick } = ROOM;
-  const front = back + d;
-  const cz = (back + front) / 2;
+  const cz = back + d / 2;
   const group = new THREE.Group();
   scene.add(group);
 
-  const wallMat = std('#ebe3d6', 0.92);
-  const capMat = std('#f6f1e8', 0.8);
-  const accentWall = std('#e4d6c3', 0.92);
+  const wallMat = std(PALETTE.wall, 0.95);
+  const trimMat = std(PALETTE.wallTrim, 0.7);
 
-  // Floor slab with plank texture on top and a clean cut edge.
+  // Floor.
   const floorTex = woodFloor();
-  floorTex.repeat.set(2.6, 2.2);
-  const floorMat = std('#ffffff', 0.62, 0, { map: floorTex });
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(w + thick * 2, 0.22, d + thick), [
-    capMat, capMat, floorMat, capMat, capMat, capMat,
-  ]);
-  slab.position.set(0, -0.11, cz - thick / 2);
-  slab.receiveShadow = true;
-  group.add(slab);
+  floorTex.repeat.set(5, 2.6);
+  const floor = mesh(new THREE.PlaneGeometry(w, d), std('#ffffff', 0.55, 0, { map: floorTex }), { cast: false });
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, cz);
+  group.add(floor);
 
-  // Back wall, built around the window opening.
+  // Ceiling, dark so it reads as shadow.
+  const ceil = mesh(new THREE.PlaneGeometry(w, d), std(PALETTE.ceiling, 1), { cast: false });
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.set(0, h, cz);
+  group.add(ceil);
+
+  // Back wall with the window cut out.
   const win = ROOM.window;
-  const bz = back - thick / 2;
   const shape = new THREE.Shape();
-  shape.moveTo(-w / 2 - thick, 0);
-  shape.lineTo(w / 2 + thick, 0);
-  shape.lineTo(w / 2 + thick, h);
-  shape.lineTo(-w / 2 - thick, h);
+  shape.moveTo(-w / 2, 0);
+  shape.lineTo(w / 2, 0);
+  shape.lineTo(w / 2, h);
+  shape.lineTo(-w / 2, h);
   shape.closePath();
   const hole = new THREE.Path();
   hole.moveTo(win.x0, win.y0);
@@ -50,100 +61,78 @@ export function buildRoom(scene) {
   hole.lineTo(win.x1, win.y0);
   hole.closePath();
   shape.holes.push(hole);
-  const backGeo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
-  const backWall = mesh(backGeo, accentWall, { cast: false });
+  const backWall = mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }), wallMat, { cast: false });
   backWall.position.z = back - thick;
   group.add(backWall);
 
-  // Side walls.
+  // Side walls, well out of view, so light has something to bounce off.
   for (const side of [-1, 1]) {
     const b = box(thick, h, d, wallMat, { cast: false });
     b.position.set(side * (w / 2 + thick / 2), h / 2, cz);
     group.add(b);
-    // Skirting board.
-    const sk = box(0.02, 0.1, d, capMat, { cast: false });
-    sk.position.set(side * (w / 2 - 0.01), 0.05, cz);
-    group.add(sk);
-  }
-  const skb = box(w, 0.1, 0.02, capMat, { cast: false });
-  skb.position.set(0, 0.05, back + 0.01);
-  group.add(skb);
-
-  // Light caps along the top and front edges give a clean diorama cut.
-  const caps = [
-    [w + thick * 2, 0.012, thick, 0, h, bz],
-    [thick, 0.012, d, -(w / 2 + thick / 2), h, cz],
-    [thick, 0.012, d, w / 2 + thick / 2, h, cz],
-  ];
-  for (const [cw, ch, cd, x, y, z] of caps) {
-    const c = box(cw, ch, cd, capMat, { cast: false, receive: false });
-    c.position.set(x, y + 0.006, z);
-    group.add(c);
   }
 
-  // Window frame, mullion and sill.
-  const frameMat = std('#2b2724', 0.5, 0.2);
+  // Skirting board.
+  const sk = box(w, 0.09, 0.02, trimMat, { cast: false });
+  sk.position.set(0, 0.045, back + 0.01);
+  group.add(sk);
+
+  // Window frame, mullion and sill. Kept a touch proud of the wall.
+  const frameMat = std('#151312', 0.5, 0.2);
   const fw = win.x1 - win.x0;
   const fh = win.y1 - win.y0;
   const fz = back - 0.025;
-  const frame = [
-    [fw + 0.08, 0.05, win.x0 + fw / 2, win.y1],
-    [fw + 0.08, 0.05, win.x0 + fw / 2, win.y0],
-  ];
-  for (const [bw, bh, x, y] of frame) {
-    const b = box(bw, bh, 0.08, frameMat);
-    b.position.set(x, y, fz);
+  for (const y of [win.y0, win.y1]) {
+    const b = box(fw + 0.08, 0.05, 0.08, frameMat, { cast: false });
+    b.position.set(0, y, fz);
     group.add(b);
   }
-  for (const x of [win.x0, (win.x0 + win.x1) / 2, win.x1]) {
-    const b = box(x === win.x0 || x === win.x1 ? 0.05 : 0.03, fh, 0.08, frameMat);
+  for (const x of [win.x0, 0, win.x1]) {
+    const b = box(x === 0 ? 0.03 : 0.05, fh, 0.08, frameMat, { cast: false });
     b.position.set(x, win.y0 + fh / 2, fz);
     group.add(b);
   }
-  const sill = box(fw + 0.2, 0.04, 0.2, capMat);
-  sill.position.set(0, win.y0 - 0.01, back + 0.06);
+  const sill = box(fw + 0.2, 0.04, 0.18, std(PALETTE.beige, 0.6));
+  sill.position.set(0, win.y0 - 0.01, back + 0.05);
   group.add(sill);
 
-  // Faint glass reflection.
   const glass = new THREE.Mesh(
     new THREE.PlaneGeometry(fw, fh),
-    new THREE.MeshPhysicalMaterial({
-      color: '#ffffff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.08,
-    }),
+    new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.06 }),
   );
   glass.position.set(0, win.y0 + fh / 2, back - 0.05);
   group.add(glass);
 
-  // City seen through the window. Unlit so it reads as a bright backdrop.
+  // City behind the window, unlit so it glows against the dark room.
   const city = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.4, 2.0),
+    new THREE.PlaneGeometry(4.6, 2.4),
     new THREE.MeshBasicMaterial({ map: cityscape(), toneMapped: false }),
   );
-  city.position.set(0, 1.5, back - 0.9);
+  city.position.set(0, 1.6, back - 1.0);
   group.add(city);
 
-  // Rug under the desk area.
-  const r = mesh(new THREE.PlaneGeometry(3.0, 2.2), std('#ffffff', 1, 0, { map: rug() }), { cast: false });
+  // Rug under the desk.
+  const r = mesh(new THREE.PlaneGeometry(3.0, 2.0), std('#ffffff', 1, 0, { map: rug() }), { cast: false });
   r.rotation.x = -Math.PI / 2;
-  r.position.set(0, 0.004, back + 1.25);
+  r.position.set(0, 0.004, back + 1.15);
   group.add(r);
 
-  // Plant in the front right corner.
-  group.add(buildPlant(w / 2 - 0.35, front - 0.45, 0.9));
-  group.add(buildPlant(1.42, back + 0.32, 0.75));
+  // Plants either side of the desk.
+  group.add(buildPlant(1.62, back + 0.32, 0.8));
+  group.add(buildPlant(-1.62, back + 0.32, 0.8));
 
   return { group };
 }
 
 function buildPlant(x, z, s = 1) {
   const g = new THREE.Group();
-  const pot = mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.36, 28), std('#d97757', 0.75));
+  const pot = mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.36, 28), std('#c9b08f', 0.7));
   pot.position.y = 0.18;
   g.add(pot);
-  const soil = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.01, 24), std('#5a4232', 1), { cast: false });
+  const soil = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.01, 24), std('#3d2e23', 1), { cast: false });
   soil.position.y = 0.366;
   g.add(soil);
-  const leafMat = std('#4f6b45', 0.8, 0, { side: THREE.DoubleSide });
+  const leafMat = std('#3f5a3a', 0.8, 0, { side: THREE.DoubleSide });
   const leafGeo = new THREE.SphereGeometry(0.16, 12, 8);
   leafGeo.scale(0.35, 1, 0.08);
   for (let i = 0; i < 14; i++) {
@@ -165,33 +154,42 @@ export function buildLights(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const hemi = new THREE.HemisphereLight('#ffe9d2', '#5a4636', 0.9);
+  // Low, warm ambient: a dark room lit by its lamps.
+  const hemi = new THREE.HemisphereLight('#ffe3c4', '#2a211b', 0.32);
   scene.add(hemi);
 
-  // Cool dusk light falling through the window.
-  const dusk = new THREE.DirectionalLight('#b9c4ff', 0.55);
-  dusk.position.set(-1.5, 4, -7);
-  dusk.target.position.set(0, 0, 0);
+  // Cool dusk spill through the window.
+  const dusk = new THREE.DirectionalLight('#9fb0ff', 0.35);
+  dusk.position.set(0, 3, -6);
+  dusk.target.position.set(0, 0, 1);
   scene.add(dusk, dusk.target);
 
-  // Warm key light from above the open front, so walls read clearly.
-  const key = new THREE.DirectionalLight('#ffe2c4', 1.1);
-  key.position.set(-1.5, 9, 4);
-  key.target.position.set(0, 0, -0.5);
+  // Soft fill from behind the viewer, giving gentle contact shadows.
+  const key = new THREE.DirectionalLight('#ffd9b0', 0.45);
+  key.position.set(-2, 7, 6);
+  key.target.position.set(0, 0.5, -2);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.camera.left = -4;
-  key.shadow.camera.right = 4;
-  key.shadow.camera.top = 4;
-  key.shadow.camera.bottom = -4;
-  key.shadow.camera.near = 1;
-  key.shadow.camera.far = 20;
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 4, bottom: -4, near: 1, far: 20 });
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
-  key.shadow.radius = 4;
   scene.add(key, key.target);
 
   return { hemi, dusk, key };
+}
+
+// A ceiling spot washing a section of wall: picture lights and shelf lights.
+export function wallWash(scene, x, y, z, targetY, { color = '#ffd7aa', intensity = 9, angle = 0.62, shadow = false } = {}) {
+  const s = new THREE.SpotLight(color, intensity, 6, angle, 0.75, 1.4);
+  s.position.set(x, y, z);
+  s.target.position.set(x, targetY, ROOM.back);
+  s.castShadow = shadow;
+  if (shadow) {
+    s.shadow.mapSize.set(1024, 1024);
+    s.shadow.bias = -0.0005;
+  }
+  scene.add(s, s.target);
+  return s;
 }
 
 // Additive glow sprite, for lamps and LEDs.

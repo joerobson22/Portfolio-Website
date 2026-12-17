@@ -111,17 +111,17 @@ export async function drawScreen(screen, data) {
   const W = c.width;
   const H = c.height;
   const draw = (imgs) => {
-    g.fillStyle = '#f5f0e8';
+    g.fillStyle = '#1b1917';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#ebe4d8';
+    g.fillStyle = '#23201d';
     g.fillRect(0, 0, W, 64);
-    for (const [i, col] of ['#e07a5f', '#e9c46a', '#8ab17d'].entries()) {
+    for (const [i, col] of ['#4a443d', '#4a443d', '#4a443d'].entries()) {
       g.fillStyle = col;
       g.beginPath();
       g.arc(34 + i * 26, 32, 8, 0, Math.PI * 2);
       g.fill();
     }
-    g.fillStyle = '#1f1e1d';
+    g.fillStyle = '#ece4d8';
     g.font = '600 26px Inter, system-ui, sans-serif';
     g.textAlign = 'center';
     g.fillText('Projects', W / 2, 41);
@@ -136,7 +136,7 @@ export async function drawScreen(screen, data) {
     flat.forEach((p, i) => {
       const x = pad + (i % cols) * (cw + gap);
       const y = 92 + Math.floor(i / cols) * (ch + 74);
-      g.fillStyle = '#e2d9cb';
+      g.fillStyle = '#2e2a25';
       g.fillRect(x, y, cw, ch);
       const img = imgs[i];
       if (img) {
@@ -150,16 +150,16 @@ export async function drawScreen(screen, data) {
         g.drawImage(img, x + (cw - iw) / 2, y + (ch - ih) / 2, iw, ih);
         g.restore();
       } else {
-        g.fillStyle = '#d97757';
+        g.fillStyle = '#d8c3a5';
         g.font = '600 44px Inter, system-ui, sans-serif';
         g.textAlign = 'center';
         g.fillText(initials(p.title), x + cw / 2, y + ch / 2 + 15);
         g.textAlign = 'left';
       }
-      g.fillStyle = '#1f1e1d';
+      g.fillStyle = '#ece4d8';
       g.font = '600 22px Inter, system-ui, sans-serif';
       g.fillText(p.title.slice(0, 22), x, y + ch + 30);
-      g.fillStyle = '#8a8178';
+      g.fillStyle = '#d8c3a5';
       g.font = '500 18px Inter, system-ui, sans-serif';
       g.fillText(String(p.year), x, y + ch + 54);
     });

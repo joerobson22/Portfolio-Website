@@ -1,16 +1,15 @@
-// Photo wall on the left wall. Photos are arranged into balanced, justified
+// Photo wall on the back wall, left of the window. Photos are arranged into balanced, justified
 // rows, so adding or removing a photo in config.js re-flows the wall.
 import * as THREE from 'three';
 import { box, mesh, std } from './util.js';
 import { woodGrain } from './textures.js';
-import { ROOM } from './room.js';
+import { ROOM, wallWash } from './room.js';
 
 export const GALLERY = {
-  x: -ROOM.w / 2,
-  z: -0.35,
+  x: -3.15,
   y: 1.62,
-  w: 2.6,
-  h: 1.35,
+  w: 2.5,
+  h: 1.45,
   gap: 0.1,
 };
 
@@ -82,9 +81,9 @@ export function layoutPhotos(aspects, W, H, gap) {
 
 export async function buildGallery(scene, photos, manager) {
   const g = new THREE.Group();
-  g.rotation.y = Math.PI / 2; // face into the room
-  g.position.set(GALLERY.x + 0.002, GALLERY.y, GALLERY.z);
+  g.position.set(GALLERY.x, GALLERY.y, ROOM.back + 0.002);
   scene.add(g);
+  wallWash(scene, GALLERY.x, ROOM.h - 0.05, ROOM.back + 0.9, GALLERY.y - 0.2, { intensity: 9, angle: 0.7 });
 
   manager.itemStart('gallery');
   const imgs = await Promise.all(photos.map((p) => loadImage(p.src)));
@@ -158,7 +157,7 @@ export async function buildGallery(scene, photos, manager) {
   return {
     group: g,
     photos: photosOut,
-    center: new THREE.Vector3(GALLERY.x, GALLERY.y, GALLERY.z),
+    center: new THREE.Vector3(GALLERY.x, GALLERY.y, ROOM.back),
     size: { w: GALLERY.w + 0.2, h: GALLERY.h + 0.2 },
   };
 }

@@ -39,10 +39,9 @@ export function buildDesk(scene, screenTexture) {
   buildMouse(g);
   buildMug(g);
   const deskLamp = buildDeskLamp(g);
-  const floorLamp = buildFloorLamp(g);
   buildChair(g);
 
-  return { group: g, monitor, pc, deskLamp, floorLamp };
+  return { group: g, monitor, pc, deskLamp };
 }
 
 function buildMonitor(g, screenTexture) {
@@ -101,7 +100,7 @@ function buildPC(g) {
   const px = DESK.x + 0.74;
   const pz = DESK.z - 0.05;
 
-  const caseMat = std('#e9e7e3', 0.35, 0.1);
+  const caseMat = std('#d9d5cf', 0.35, 0.1);
   const sideMat = std('#2a2a2c', 0.3, 0.5);
   const body = rbox(w, h, d, 0.05, caseMat);
   body.position.y = h / 2;
@@ -160,12 +159,12 @@ function buildPC(g) {
 // Chunky mechanical keyboard with an accent escape and enter key.
 function buildKeyboard(g) {
   const kb = new THREE.Group();
-  const base = rbox(0.44, 0.03, 0.15, 0.008, std('#d9d3c9', 0.55));
+  const base = rbox(0.44, 0.03, 0.15, 0.008, std('#2c2927', 0.55));
   base.position.y = 0.015;
   kb.add(base);
   const capGeo = new THREE.BoxGeometry(0.022, 0.016, 0.022);
-  const capMat = std('#f3efe8', 0.6);
-  const accent = std('#d97757', 0.55);
+  const capMat = std('#e6dccb', 0.6);
+  const accent = std('#c9a77c', 0.5);
   const dark = std('#5c5650', 0.6);
   const rows = [15, 14, 13, 12];
   const count = rows.reduce((a, b) => a + b, 0);
@@ -225,7 +224,7 @@ function buildMug(g) {
 
 function buildDeskLamp(g) {
   const lamp = new THREE.Group();
-  const metal = std('#d97757', 0.45, 0.25);
+  const metal = std('#c9a77c', 0.35, 0.6);
   const base = mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.02, 28), metal);
   base.position.y = 0.01;
   lamp.add(base);
@@ -237,7 +236,7 @@ function buildDeskLamp(g) {
   arm2.position.set(0.18, 0.39, 0);
   arm2.rotation.z = -1.15;
   lamp.add(arm2);
-  const shade = mesh(new THREE.ConeGeometry(0.07, 0.11, 28, 1, true), std('#d97757', 0.45, 0.25, { side: THREE.DoubleSide }));
+  const shade = mesh(new THREE.ConeGeometry(0.07, 0.11, 28, 1, true), std('#c9a77c', 0.35, 0.6, { side: THREE.DoubleSide }));
   shade.position.set(0.31, 0.4, 0);
   shade.rotation.z = 0.35;
   lamp.add(shade);
@@ -260,33 +259,6 @@ function buildDeskLamp(g) {
   lamp.position.set(DESK.x - 0.97, DESK.top, DESK.z - 0.2);
   g.add(lamp);
   return { group: lamp, light: spot };
-}
-
-function buildFloorLamp(g) {
-  const lamp = new THREE.Group();
-  const metal = std('#2b2724', 0.5, 0.4);
-  const base = mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 32), metal);
-  base.position.y = 0.015;
-  lamp.add(base);
-  const pole = mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.5, 12), metal);
-  pole.position.y = 0.76;
-  lamp.add(pole);
-  const shadeMat = new THREE.MeshStandardMaterial({
-    color: '#f3e7d3', emissive: '#ffcf96', emissiveIntensity: 0.55, roughness: 0.9,
-    side: THREE.DoubleSide, transparent: true, opacity: 0.96,
-  });
-  const shade = mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.3, 36, 1, true), shadeMat, { cast: false });
-  shade.position.y = 1.58;
-  lamp.add(shade);
-  const light = new THREE.PointLight('#ffc98a', 3.2, 5, 1.6);
-  light.position.y = 1.5;
-  lamp.add(light);
-  const glow = glowSprite('255,200,140', 1.4, 0.35);
-  glow.position.y = 1.58;
-  lamp.add(glow);
-  lamp.position.set(-ROOM.w / 2 + 0.45, 0, ROOM.back + 0.45);
-  g.add(lamp);
-  return { group: lamp, light };
 }
 
 function buildChair(g) {

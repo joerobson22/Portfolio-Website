@@ -2,7 +2,7 @@
 
 joe-robson.com
 
-An interactive 3D room built with Three.js. No build step: it's plain HTML, CSS and ES modules, deployed by GitHub Pages.
+An interactive, dark-mode 3D room built with Three.js. You face one wall: photos on the left, the desk and window in the middle, shelves on the right. No build step: it's plain HTML, CSS and ES modules, deployed by GitHub Pages.
 
 - **Monitor**: click it to browse projects. Public, non-fork GitHub repos load live; make a repo private to hide it.
 - **PC tower**: click to turn the monitor off and on.

@@ -56,19 +56,17 @@ desk.pc.group.userData.hotspot = { type: 'pc' };
 shelves.group.userData.hotspot = { type: 'shelves' };
 
 // ---------------------------------------------------------------------------
-// Views. Each zoomed view frames a flat target face-on; the overview sits
-// up and to the right with a slight tilt so the room reads in depth.
+// Views. You stand in the room facing the back wall. The overview looks
+// down at a slight tilt, so the floor and desk read in depth.
+// Zoomed views frame one part of the wall face-on.
 // ---------------------------------------------------------------------------
-const OVERVIEW_TARGET = new THREE.Vector3(0, 1.05, 0);
-const OVERVIEW_DIR = new THREE.Vector3(0.12, 0.36, 1).normalize();
-
-// Corners of the room box (with its slab and wall thickness).
-const ROOM_CORNERS = [];
-for (const x of [-ROOM.w / 2 - ROOM.thick, ROOM.w / 2 + ROOM.thick]) {
-  for (const y of [-0.22, ROOM.h]) {
-    for (const z of [ROOM.back - ROOM.thick, ROOM.back + ROOM.d]) ROOM_CORNERS.push(new THREE.Vector3(x, y, z));
-  }
-}
+const C = ROOM.content;
+const OVERVIEW_CENTER = new THREE.Vector3((C.x0 + C.x1) / 2, (C.y0 + C.y1) / 2, ROOM.back);
+const OVERVIEW_SIZE = { w: C.x1 - C.x0, h: C.y1 - C.y0 };
+const OVERVIEW_DIR = new THREE.Vector3(0, 0.17, 1).normalize();
+const FACING = new THREE.Vector3(0, 0, 1);
+// Never back the camera out of the room.
+const MAX_DIST = (ROOM.d - 0.6) / OVERVIEW_DIR.z;
 
 function fitDistance(w, h) {
   const v = THREE.MathUtils.degToRad(camera.fov);
@@ -76,47 +74,19 @@ function fitDistance(w, h) {
   return Math.max(h / 2 / tan, w / 2 / (tan * camera.aspect));
 }
 
-// Step the camera back until the whole room fits, leaving room for the
-// top bar and caption. Works for any screen shape.
-const probe = new THREE.PerspectiveCamera();
-const tmp = new THREE.Vector3();
-function overviewPose() {
-  probe.copy(camera);
-  const top = 1 - (2 * 96) / window.innerHeight;
-  const bottom = -1 + (2 * 40) / window.innerHeight;
-  let d = 3;
-  for (; d < 40; d += 0.1) {
-    probe.position.copy(OVERVIEW_TARGET).addScaledVector(OVERVIEW_DIR, d);
-    probe.lookAt(OVERVIEW_TARGET);
-    probe.updateMatrixWorld();
-    const fits = ROOM_CORNERS.every((c) => {
-      tmp.copy(c).project(probe);
-      return Math.abs(tmp.x) < 0.94 && tmp.y < top && tmp.y > bottom;
-    });
-    if (fits) break;
-  }
-  return {
-    pos: OVERVIEW_TARGET.clone().addScaledVector(OVERVIEW_DIR, d),
-    target: OVERVIEW_TARGET.clone(),
-  };
-}
-
-// Frame a flat target face-on, inside the space between the top bar and
-// the bottom controls.
-// On narrow screens the camera can't back far enough to fit a wall (it would
-// pass through the opposite wall), so it stops short and the view can be
-// dragged sideways instead.
-function facePose(center, normal, size, margin = 1.06, maxD = Infinity) {
-  const usable = Math.max(0.5, (window.innerHeight - 2 * 92) / window.innerHeight);
+// Frame a flat target, inside the space between the top controls and the
+// bottom title. On narrow screens the camera stops short and the view can
+// be dragged sideways instead.
+function facePose(center, normal, size, margin = 1.06, maxD = MAX_DIST) {
+  const usable = Math.max(0.5, (window.innerHeight - 210) / window.innerHeight);
   const fitH = fitDistance(0, size.h / usable) * margin;
   const d = Math.min(maxD, Math.max(fitDistance(size.w, 0) * margin, fitH));
   const visibleW = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect;
-  const right = new THREE.Vector3().crossVectors(normal.clone().negate(), new THREE.Vector3(0, 1, 0)).normalize();
   return {
     pos: center.clone().addScaledVector(normal, d),
     target: center.clone(),
-    right,
-    panMax: Math.max(0, (size.w - visibleW) / 2 + 0.06),
+    right: new THREE.Vector3(1, 0, 0),
+    panMax: size.w - visibleW > 0.04 ? (size.w - visibleW) / 2 + 0.06 : 0,
     unitsPerPx: visibleW / window.innerWidth,
   };
 }
@@ -124,13 +94,14 @@ function facePose(center, normal, size, margin = 1.06, maxD = Infinity) {
 function poseFor(view) {
   switch (view) {
     case 'monitor':
-      return facePose(desk.monitor.center, new THREE.Vector3(0, 0, 1), { w: desk.monitor.size.w, h: desk.monitor.size.h }, 1.04);
+      return facePose(desk.monitor.center, FACING, desk.monitor.size, 1.04);
+    // Close-ups stop at a set distance; narrower screens drag sideways.
     case 'gallery':
-      return facePose(gallery.center, new THREE.Vector3(1, 0, 0), gallery.size, 1.04, ROOM.w - 0.6);
+      return facePose(gallery.center, FACING, gallery.size, 1.04, 3.6);
     case 'shelves':
-      return facePose(shelves.center, new THREE.Vector3(-1, 0, 0), shelves.size, 1.04, ROOM.w - 0.9);
+      return facePose(shelves.center, FACING, shelves.size, 1.04, 3.4);
     default:
-      return overviewPose();
+      return facePose(OVERVIEW_CENTER, OVERVIEW_DIR, OVERVIEW_SIZE, 1.05);
   }
 }
 
@@ -172,6 +143,7 @@ function goTo(next, { instant = false } = {}) {
   view = next;
   closeCaption();
   hideScreen();
+  if (next !== 'overview') closeAbout();
   document.body.classList.toggle('zoomed', next !== 'overview');
   $('back').hidden = next === 'overview';
   document.querySelectorAll('.nav-btn[data-view]').forEach((b) => {
@@ -458,9 +430,12 @@ function renderAbout() {
       </div>`).join('')}
     <h3>CONTACT</h3>
     <p><a class="contact-link" href="mailto:${esc(email)}">${esc(email)}</a></p>
+    <p>Prefer a plain page? <a class="contact-link" href="${esc(LINKS.classic)}">View the simple version</a>.</p>
   `;
 }
 function openAbout() {
+  // The panel sits over the room, so step back out of any close-up first.
+  if (view !== 'overview') goTo('overview');
   $('about').hidden = false;
   document.body.classList.add('about-open');
   document.querySelector('[data-open="about"]').classList.add('active');
@@ -497,7 +472,7 @@ const soundBtn = $('sound-toggle');
 const syncSound = () => {
   soundBtn.setAttribute('aria-pressed', String(isMuted()));
   soundBtn.setAttribute('aria-label', isMuted() ? 'Turn sound on' : 'Turn sound off');
-  soundBtn.title = isMuted() ? 'Sound off' : 'Sound on';
+  soundBtn.dataset.tip = isMuted() ? 'Sound off' : 'Sound on';
 };
 soundBtn.addEventListener('click', () => {
   unlockAudio();
@@ -570,11 +545,13 @@ async function boot() {
   // Warm up shaders before revealing.
   renderer.compile(scene, camera);
 
-  const start = overviewPose();
+  const start = poseFor('overview');
+  setPanFrom(start);
   camState.target.copy(start.target);
   camState.pos.copy(start.pos);
   if (!reducedMotion) {
-    camState.pos.addScaledVector(OVERVIEW_DIR, 2.2).add(new THREE.Vector3(1.2, 0.8, 0));
+    // Ease back from a little closer in.
+    camState.pos.add(new THREE.Vector3(0.8, 0.5, 0)).addScaledVector(OVERVIEW_DIR, -1.6);
     moving = true;
     const from = camState.pos.clone();
     tween(1800, (t) => camState.pos.lerpVectors(from, start.pos, t), {
@@ -585,7 +562,7 @@ async function boot() {
   requestAnimationFrame(frame);
   setTimeout(() => {
     $('loader').classList.add('done');
-    setCaption('', `${canHover ? 'Click' : 'Tap'} the monitor, shelves or photos to look closer.`);
+    setCaption('', `${canHover ? 'Click' : 'Tap'} the monitor, shelves or photos to look closer.${pan.max > 0 ? ' Drag to look around.' : ''}`);
     hintShown = true;
   }, 150);
 }

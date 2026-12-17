@@ -37,8 +37,8 @@ export function woodFloor() {
     let y = -r() * 512;
     while (y < c.height) {
       const len = 380 + r() * 420;
-      const l = 58 + r() * 8;
-      g.fillStyle = `hsl(28, ${26 + r() * 8}%, ${l}%)`;
+      const l = 30 + r() * 7;
+      g.fillStyle = `hsl(26, ${30 + r() * 8}%, ${l}%)`;
       g.fillRect(i * pw, y, pw, len);
       // Grain.
       g.globalAlpha = 0.08;
@@ -212,19 +212,19 @@ export function glow(color = '255,200,140') {
 // Woven rug.
 export function rug() {
   const [c, g] = canvas(512, 512);
-  g.fillStyle = '#e9e1d3';
+  g.fillStyle = '#3b342e';
   g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = 'rgba(120,100,80,0.10)';
+  g.strokeStyle = 'rgba(0,0,0,0.12)';
   for (let i = 0; i < 512; i += 4) {
     g.beginPath();
     g.moveTo(i, 0);
     g.lineTo(i, 512);
     g.stroke();
   }
-  g.strokeStyle = '#c96f50';
-  g.lineWidth = 6;
+  g.strokeStyle = '#d8c3a5';
+  g.lineWidth = 5;
   g.strokeRect(34, 34, 444, 444);
-  g.strokeStyle = 'rgba(201,111,80,0.5)';
+  g.strokeStyle = 'rgba(216,195,165,0.45)';
   g.lineWidth = 2;
   g.strokeRect(50, 50, 412, 412);
   return toTexture(c);
