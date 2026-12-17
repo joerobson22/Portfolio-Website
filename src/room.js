@@ -103,6 +103,31 @@ export function buildRoom(scene) {
   glass.position.set(0, win.y0 + fh / 2, back - 0.05);
   group.add(glass);
 
+  // Bar light over the window: a slim fixture with a glowing underside,
+  // washing light down over the window and desk.
+  const barW = fw + 0.5;
+  const barY = win.y1 + 0.2;
+  const bar = box(barW, 0.035, 0.07, std('#1a1817', 0.4, 0.5), { cast: false });
+  bar.position.set(0, barY, back + 0.06);
+  group.add(bar);
+  for (const sx of [-1, 1]) {
+    const arm = box(0.02, 0.02, 0.06, std('#c9a77c', 0.35, 0.6), { cast: false });
+    arm.position.set(sx * (barW / 2 - 0.12), barY, back + 0.03);
+    group.add(arm);
+  }
+  const strip = mesh(new THREE.PlaneGeometry(barW - 0.04, 0.03), new THREE.MeshBasicMaterial({ color: '#ffe2bd', toneMapped: false }), { cast: false });
+  strip.rotation.x = Math.PI / 2;
+  strip.position.set(0, barY - 0.018, back + 0.065);
+  group.add(strip);
+  const barGlow = glowSprite('255,214,170', 1, 0.5);
+  barGlow.scale.set(barW * 1.4, 0.5, 1);
+  barGlow.position.set(0, barY - 0.08, back + 0.1);
+  group.add(barGlow);
+  const barLight = new THREE.SpotLight('#ffd7aa', 7, 4, 1.0, 0.8, 1.3);
+  barLight.position.set(0, barY - 0.03, back + 0.12);
+  barLight.target.position.set(0, 0.6, back + 0.25);
+  group.add(barLight, barLight.target);
+
   // City behind the window, unlit so it glows against the dark room.
   const city = new THREE.Mesh(
     new THREE.PlaneGeometry(4.6, 2.4),

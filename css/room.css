@@ -154,20 +154,18 @@ body.hovering #stage canvas { cursor: pointer; }
   left: 50%;
   bottom: var(--bottom);
   transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 18px 0 12px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
   border-radius: 999px;
   background: var(--beige);
   color: #1b1917;
-  font-size: 13.5px;
-  font-weight: 600;
   z-index: 22;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   animation: rise 0.35s var(--ease);
 }
-.back-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.back-btn svg { width: 24px; height: 24px; fill: currentColor; }
 .back-btn:hover { background: #e6d5bc; }
 
 .caption {

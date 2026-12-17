@@ -135,16 +135,28 @@ export const SHELF_CAPTIONS = {
 };
 
 // ---------------------------------------------------------------------------
-// Photo wall. Add or remove entries and the wall re-arranges itself.
-// Use the small copies in images/room/ so the page stays fast.
+// Photo wall: polaroids pinned at slightly random spots and angles.
+// Add or remove entries and the wall re-arranges itself. The caption is
+// written on the polaroid and shown under the full-size photo.
+// Use small copies in images/room/ (about 600–900px) so the page stays fast.
 // ---------------------------------------------------------------------------
 export const PHOTOS = [
   { src: 'images/room/kili.jpg', caption: 'On the roof of Africa.' },
+  { src: 'images/room/coast-run.jpg', caption: '' },
+  { src: 'images/room/biscuit-sofa.jpg', caption: '' },
+  { src: 'images/room/kili-tent.jpg', caption: '' },
   { src: 'images/room/profile-picture.jpg', caption: '' },
+  { src: 'images/room/zanzibar-night.jpg', caption: '' },
   { src: 'images/room/cool-tree.jpg', caption: 'These trees only grow on Kilimanjaro!' },
-  { src: 'images/room/biscuit.jpg', caption: '' },
+  { src: 'images/room/lakes-sunglasses.jpg', caption: '' },
+  { src: 'images/room/kili-drinks.jpg', caption: '' },
   { src: 'images/room/hill.jpg', caption: '' },
+  { src: 'images/room/top-gun.jpg', caption: '' },
+  { src: 'images/room/zanzibar-selfie.jpg', caption: '' },
+  { src: 'images/room/biscuit.jpg', caption: '' },
   { src: 'images/room/mountain.jpg', caption: '' },
+  { src: 'images/room/pink-shirt.jpg', caption: '' },
+  { src: 'images/room/biscuit-curled.jpg', caption: '' },
   { src: 'images/room/valley.jpg', caption: '' },
 ];
 

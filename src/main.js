@@ -180,16 +180,12 @@ function goTo(next, { instant = false } = {}) {
 
 function arrived(v) {
   if (v === 'monitor') showScreen();
-  const swipe = pan.max > 0 ? ' Drag sideways to see more.' : '';
-  if (v === 'shelves') setCaption('', (canHover ? 'Hover over something to pick it up.' : 'Tap something to pick it up.') + swipe);
-  if (v === 'gallery') setCaption('', (canHover ? 'Click a photo to open it.' : 'Tap a photo to open it.') + swipe);
 }
 
 // ---------------------------------------------------------------------------
 // Monitor and PC
 // ---------------------------------------------------------------------------
 let powered = true;
-const canHover = window.matchMedia('(hover: hover)').matches;
 const screenEl = $('screen');
 
 function setPower(on) {
@@ -263,7 +259,6 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
 let hovered = null;
-let hintShown = true;
 
 function hotspotAt(clientX, clientY) {
   pointer.set((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
@@ -285,27 +280,12 @@ function sameHotspot(a, b) {
   return a && b && a.object === b.object;
 }
 
-const HINTS = {
-  monitor: () => (powered
-    ? ['Projects', 'Click the monitor to browse my projects.']
-    : ['Monitor', 'It’s off. Click the PC to turn it on.']),
-  pc: () => ['PC', powered ? 'Click to turn it off.' : 'Click to turn it on.'],
-  gallery: () => ['Photos', 'Click to look closer.'],
-  photo: () => (view === 'gallery' ? ['', 'Click to open the photo.'] : ['Photos', 'Click to look closer.']),
-  shelves: () => (view === 'shelves' ? null : ['Shelves', 'Click to look closer.']),
-};
-
 function onHover(h) {
   if (sameHotspot(h, hovered)) return;
   hovered = h;
   document.body.classList.toggle('hovering', !!h && isClickable(h));
-  if (!h) {
-    if (view === 'monitor' && !powered) return;
-    if (!hintShown) closeCaption();
-    return;
-  }
-  hintShown = false;
-  if (h.type === 'shelf-item') {
+  // Only shelf items carry a caption; everything else just shows a pointer.
+  if (h?.type === 'shelf-item') {
     const item = shelves.items.find((i) => i.id === h.id);
     item?.hop();
     const cap = SHELF_CAPTIONS[h.id];
@@ -313,9 +293,7 @@ function onHover(h) {
     else closeCaption();
     return;
   }
-  const hint = HINTS[h.type]?.();
-  if (hint) setCaption(hint[0], hint[1]);
-  else closeCaption();
+  closeCaption();
 }
 
 function isClickable(h) {
@@ -334,8 +312,6 @@ function onClick(h) {
   }
   if (h.type === 'pc') {
     setPower(!powered);
-    const hint = HINTS.pc();
-    setCaption(hint[0], hint[1]);
     return;
   }
   if (view === 'overview') {
@@ -562,8 +538,6 @@ async function boot() {
   requestAnimationFrame(frame);
   setTimeout(() => {
     $('loader').classList.add('done');
-    setCaption('', `${canHover ? 'Click' : 'Tap'} the monitor, shelves or photos to look closer.${pan.max > 0 ? ' Drag to look around.' : ''}`);
-    hintShown = true;
   }, 150);
 }
 

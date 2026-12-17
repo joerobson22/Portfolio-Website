@@ -57,6 +57,8 @@ export function buildShelves(scene) {
   place(footballOnStand(), SHELVES.lower, 0.0, 'football', true);
   place(fundraiserFrame(), SHELVES.lower, 0.72, 'tct', true);
 
+  buildWallDecor(g);
+
   // Warm wash from the ceiling, so the shelves glow in the dark room.
   wallWash(scene, SHELVES.x, ROOM.h - 0.05, ROOM.back + 0.9, 1.3, { intensity: 10, angle: 0.75, shadow: true });
 
@@ -183,88 +185,89 @@ function bears() {
   return g;
 }
 
-// Bronze frog king: sitting, crowned, holding a staff.
+// Low-poly helpers in the same carved style as the bears.
+function lowBlob(r, detail, seed, amount = 0.08) {
+  return carve(new THREE.IcosahedronGeometry(r, detail), r * amount, seed);
+}
+
+// Bronze frog king: sitting, crowned, holding a staff. Faceted like the bears.
 function frogKing() {
   const g = new THREE.Group();
-  const bronze = new THREE.MeshStandardMaterial({ color: '#66705f', roughness: 0.42, metalness: 0.65 });
-  const darkBronze = new THREE.MeshStandardMaterial({ color: '#4a3b2c', roughness: 0.4, metalness: 0.75 });
-  const gold = new THREE.MeshStandardMaterial({ color: '#c9a65b', roughness: 0.25, metalness: 0.95 });
+  const bronze = new THREE.MeshStandardMaterial({ color: '#66705f', roughness: 0.45, metalness: 0.6, flatShading: true });
+  const darkBronze = new THREE.MeshStandardMaterial({ color: '#4a3b2c', roughness: 0.45, metalness: 0.7, flatShading: true });
+  const gold = new THREE.MeshStandardMaterial({ color: '#c9a65b', roughness: 0.3, metalness: 0.9, flatShading: true });
 
-  const bodyGeo = new THREE.SphereGeometry(0.075, 28, 20);
+  const bodyGeo = lowBlob(0.075, 1, 21);
   bodyGeo.scale(1, 1.2, 0.85);
   const body = mesh(bodyGeo, bronze);
   body.position.set(0, 0.095, 0);
   g.add(body);
 
   for (const sx of [-1, 1]) {
-    // Haunches folded at the sides.
-    const haunch = mesh(new THREE.SphereGeometry(0.045, 20, 14), bronze);
-    haunch.scale.set(0.9, 0.62, 1.25);
+    const haunchGeo = lowBlob(0.045, 1, 30 + sx);
+    haunchGeo.scale(0.9, 0.62, 1.25);
+    const haunch = mesh(haunchGeo, bronze);
     haunch.position.set(sx * 0.07, 0.03, 0.01);
     g.add(haunch);
-    // Toes on the front feet.
     for (let t = 0; t < 3; t++) {
-      const toe = mesh(new THREE.SphereGeometry(0.008, 10, 8), bronze);
+      const toe = mesh(lowBlob(0.009, 0, 40 + t + sx), bronze);
       toe.position.set(sx * (0.035 + t * 0.012), 0.008, 0.07 - t * 0.004);
       g.add(toe);
     }
-    // Bulging eyes.
-    const eye = mesh(new THREE.SphereGeometry(0.019, 16, 12), bronze);
+    const eye = mesh(lowBlob(0.019, 1, 50 + sx), bronze);
     eye.position.set(sx * 0.04, 0.235, 0.025);
     g.add(eye);
-    const lid = mesh(new THREE.SphereGeometry(0.008, 10, 8), darkBronze);
+    const lid = mesh(lowBlob(0.008, 0, 60 + sx), darkBronze);
     lid.position.set(sx * 0.044, 0.24, 0.042);
     g.add(lid);
   }
 
-  const headGeo = new THREE.SphereGeometry(0.062, 28, 18);
+  const headGeo = lowBlob(0.062, 1, 70);
   headGeo.scale(1.15, 0.72, 1);
   const head = mesh(headGeo, bronze);
   head.position.set(0, 0.2, 0.012);
   g.add(head);
-  // Wide smile.
-  const smile = mesh(new THREE.TorusGeometry(0.052, 0.0025, 6, 28, Math.PI * 0.8), darkBronze, { cast: false });
+  const smile = mesh(new THREE.TorusGeometry(0.052, 0.003, 3, 10, Math.PI * 0.8), darkBronze, { cast: false });
   smile.rotation.set(0.15, 0, Math.PI + Math.PI * 0.1);
   smile.position.set(0, 0.205, 0.05);
   g.add(smile);
 
-  // Arm resting on the knee, and the arm holding the staff.
-  const armR = mesh(new THREE.CapsuleGeometry(0.013, 0.045, 4, 10), bronze);
+  const armRGeo = lowBlob(0.016, 1, 80);
+  armRGeo.scale(0.8, 2.2, 0.8);
+  const armR = mesh(armRGeo, bronze);
   armR.position.set(0.05, 0.08, 0.05);
   armR.rotation.set(0.6, 0, 0.5);
   g.add(armR);
-  const armL = mesh(new THREE.CapsuleGeometry(0.013, 0.05, 4, 10), bronze);
+  const armLGeo = lowBlob(0.016, 1, 81);
+  armLGeo.scale(0.8, 2.4, 0.8);
+  const armL = mesh(armLGeo, bronze);
   armL.position.set(-0.075, 0.12, 0.03);
   armL.rotation.set(0, 0, -1.1);
   g.add(armL);
 
   // Crown with ball tips.
-  const band = mesh(new THREE.CylinderGeometry(0.034, 0.03, 0.022, 24, 1, true), gold);
+  const band = mesh(new THREE.CylinderGeometry(0.034, 0.03, 0.022, 8, 1, true), gold);
   band.position.set(0, 0.255, 0.005);
   g.add(band);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const spike = mesh(new THREE.ConeGeometry(0.008, 0.028, 8), gold);
+    const spike = mesh(new THREE.ConeGeometry(0.008, 0.028, 4), gold);
     spike.position.set(Math.cos(a) * 0.032, 0.278, Math.sin(a) * 0.032 + 0.005);
     spike.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3);
     g.add(spike);
-    const ball = mesh(new THREE.SphereGeometry(0.006, 10, 8), gold);
+    const ball = mesh(new THREE.IcosahedronGeometry(0.006, 0), gold);
     ball.position.set(Math.cos(a) * 0.04, 0.294, Math.sin(a) * 0.04 + 0.005);
     g.add(ball);
   }
 
   // Staff.
-  const staff = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 10), darkBronze);
+  const staff = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), darkBronze);
   staff.position.set(-0.1, 0.15, 0.035);
   g.add(staff);
-  const knob = mesh(new THREE.SphereGeometry(0.016, 14, 10), darkBronze);
+  const knob = mesh(lowBlob(0.016, 1, 90), darkBronze);
   knob.position.set(-0.1, 0.305, 0.035);
   g.add(knob);
-  const ring = mesh(new THREE.TorusGeometry(0.01, 0.003, 6, 16), darkBronze);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(-0.1, 0.288, 0.035);
-  g.add(ring);
-  const fist = mesh(new THREE.SphereGeometry(0.014, 12, 10), bronze);
+  const fist = mesh(lowBlob(0.015, 0, 91), bronze);
   fist.position.set(-0.098, 0.13, 0.04);
   g.add(fist);
 
@@ -272,55 +275,55 @@ function frogKing() {
   return g;
 }
 
-// Glossy black cat lying down, head up and turned towards the room.
+// Glossy black cat lying down, head up and turned to the room. Faceted.
 function lyingCat() {
   const g = new THREE.Group();
-  const fur = new THREE.MeshStandardMaterial({ color: '#141314', roughness: 0.28, metalness: 0.1 });
+  const fur = new THREE.MeshStandardMaterial({ color: '#161516', roughness: 0.3, metalness: 0.1, flatShading: true });
 
-  const bodyGeo = new THREE.CapsuleGeometry(0.042, 0.1, 8, 20);
-  bodyGeo.rotateZ(Math.PI / 2);
-  bodyGeo.scale(1, 0.95, 1.05);
+  const bodyGeo = lowBlob(0.05, 1, 101);
+  bodyGeo.scale(1.9, 0.85, 0.95);
   const body = mesh(bodyGeo, fur);
   body.position.set(-0.02, 0.042, 0);
   g.add(body);
-  const haunch = mesh(new THREE.SphereGeometry(0.05, 20, 16), fur);
-  haunch.scale.set(1, 0.9, 1);
+  const haunchGeo = lowBlob(0.05, 1, 102);
+  haunchGeo.scale(1, 0.9, 1);
+  const haunch = mesh(haunchGeo, fur);
   haunch.position.set(-0.075, 0.046, 0);
   g.add(haunch);
 
-  // Front paws stretched forward.
-  for (const dz of [-0.018, 0.022]) {
-    const paw = mesh(new THREE.CapsuleGeometry(0.012, 0.05, 4, 10), fur);
-    paw.rotation.z = Math.PI / 2;
-    paw.position.set(0.075, 0.012, dz + 0.01);
+  for (const [dz, seed] of [[-0.008, 103], [0.032, 104]]) {
+    const pawGeo = lowBlob(0.014, 1, seed);
+    pawGeo.scale(2.6, 0.8, 1);
+    const paw = mesh(pawGeo, fur);
+    paw.position.set(0.075, 0.012, dz);
     g.add(paw);
   }
 
   // Tail wrapped round the front.
-  const tail = mesh(new THREE.TorusGeometry(0.06, 0.009, 8, 24, Math.PI * 0.85), fur);
+  const tail = mesh(new THREE.TorusGeometry(0.06, 0.01, 4, 10, Math.PI * 0.85), fur);
   tail.rotation.set(Math.PI / 2, 0, Math.PI * 0.15);
   tail.position.set(-0.04, 0.01, 0.0);
   g.add(tail);
 
-  // Head, turned towards the viewer.
   const head = new THREE.Group();
-  const skull = mesh(new THREE.SphereGeometry(0.036, 22, 16), fur);
-  skull.scale.set(1, 0.92, 0.95);
-  head.add(skull);
-  const snout = mesh(new THREE.SphereGeometry(0.016, 14, 10), fur);
-  snout.scale.set(1.2, 0.8, 1);
+  const skullGeo = lowBlob(0.036, 1, 105);
+  skullGeo.scale(1, 0.92, 0.95);
+  head.add(mesh(skullGeo, fur));
+  const snoutGeo = lowBlob(0.016, 0, 106);
+  snoutGeo.scale(1.2, 0.8, 1);
+  const snout = mesh(snoutGeo, fur);
   snout.position.set(0, -0.01, 0.03);
   head.add(snout);
   for (const sx of [-1, 1]) {
-    const ear = mesh(new THREE.ConeGeometry(0.014, 0.03, 4), fur);
+    const ear = mesh(new THREE.ConeGeometry(0.014, 0.03, 3), fur);
     ear.position.set(sx * 0.02, 0.035, -0.004);
     ear.rotation.z = -sx * 0.28;
     head.add(ear);
-    const eye = mesh(new THREE.SphereGeometry(0.006, 12, 10), new THREE.MeshStandardMaterial({
-      color: '#c98a2e', emissive: '#6a3d0c', emissiveIntensity: 0.5, roughness: 0.15,
+    const eye = mesh(new THREE.IcosahedronGeometry(0.006, 0), new THREE.MeshStandardMaterial({
+      color: '#c9c24a', emissive: '#5d5a12', emissiveIntensity: 0.5, roughness: 0.2, flatShading: true,
     }), { cast: false });
     eye.scale.set(1, 0.8, 0.6);
-    eye.position.set(sx * 0.015, 0.006, 0.031);
+    eye.position.set(sx * 0.015, 0.006, 0.032);
     head.add(eye);
   }
   head.position.set(0.055, 0.085, 0.004);
@@ -335,16 +338,34 @@ function lyingCat() {
 // Low-poly mountain with a snow cap on a wooden plinth.
 function kilimanjaro(oak) {
   const g = new THREE.Group();
-  const base = rbox(0.26, 0.03, 0.2, 0.006, oak);
+  const base = rbox(0.32, 0.03, 0.24, 0.006, oak);
   base.position.y = 0.015;
   g.add(base);
+  // Tree line round the foot of the mountain.
+  const treeMat = new THREE.MeshStandardMaterial({ color: '#3f5a3a', roughness: 0.85, flatShading: true });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a3526', roughness: 0.9, flatShading: true });
+  const tr = rng(17);
+  const trees = 22;
+  for (let i = 0; i < trees; i++) {
+    const a = (i / trees) * Math.PI * 2 + tr() * 0.2;
+    const h = 0.03 + tr() * 0.02;
+    const tree = mesh(new THREE.ConeGeometry(h * 0.38, h, 5), treeMat);
+    const rx = 0.142 + tr() * 0.01;
+    const rz = 0.098 + tr() * 0.008;
+    tree.position.set(Math.cos(a) * rx, 0.03 + 0.006 + h / 2, Math.sin(a) * rz);
+    tree.rotation.y = tr() * Math.PI;
+    g.add(tree);
+    const trunk = mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.008, 4), trunkMat);
+    trunk.position.set(tree.position.x, 0.034, tree.position.z);
+    g.add(trunk);
+  }
   const geo = new THREE.ConeGeometry(0.13, 0.17, 12, 5);
   geo.scale(1.15, 1, 0.8);
   const pos = geo.attributes.position;
   const r = rng(9);
   const colors = [];
   const rock = new THREE.Color('#8a7461');
-  const dark = new THREE.Color('#5e4c3e');
+  const dark = new THREE.Color('#4f5a3e');
   const snow = new THREE.Color('#f6f3ee');
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
@@ -405,4 +426,95 @@ function bookStack() {
     y += h;
   });
   return g;
+}
+
+// ---------------------------------------------------------------------------
+// On the wall behind the lower shelf: the Tanzanian flag (behind the
+// mountain), the Forest badge (behind the ball) and the Teenage Cancer
+// Trust logo (behind the fundraiser frame).
+// ---------------------------------------------------------------------------
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function tanzaniaFlag() {
+  return canvasTex(600, 400, (g, w, h) => {
+    g.fillStyle = '#1eb53a';
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(0, h); g.closePath(); g.fill();
+    g.fillStyle = '#00a3dd';
+    g.beginPath(); g.moveTo(w, 0); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+    // Yellow-edged black diagonal band, bottom left to top right.
+    const band = (width, color) => {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath(); g.moveTo(-20, h + 14); g.lineTo(w + 20, -14); g.stroke();
+    };
+    band(150, '#fcd116');
+    band(104, '#000000');
+  });
+}
+
+function plaqueTex(drawInner) {
+  return canvasTex(400, 560, (g, w, h) => {
+    g.fillStyle = '#ece4d8';
+    g.fillRect(0, 0, w, h);
+    drawInner(g, w, h);
+  });
+}
+
+function framed(width, height, tex, frameColor = '#151312') {
+  const f = new THREE.Group();
+  const frame = rbox(width + 0.02, height + 0.02, 0.014, 0.003, std(frameColor, 0.5, 0.2));
+  frame.position.z = 0.007;
+  f.add(frame);
+  const face = mesh(new THREE.PlaneGeometry(width, height), std('#ffffff', 0.7, 0, {
+    map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.2,
+  }), { cast: false });
+  face.position.z = 0.0145;
+  f.add(face);
+  return f;
+}
+
+function buildWallDecor(g) {
+  const z = ROOM.back + 0.002;
+  const y = SHELVES.lower + 0.36;
+
+  const flag = framed(0.3, 0.2, tanzaniaFlag());
+  flag.position.set(SHELVES.x - 0.68, y, z);
+  g.add(flag);
+
+  // Forest badge, from the image already in the repo.
+  const badgeTex = plaqueTex(() => {});
+  const img = new Image();
+  img.onload = () => {
+    const c = badgeTex.image;
+    const gx = c.getContext('2d');
+    const s = Math.min((c.width * 0.7) / img.width, (c.height * 0.8) / img.height);
+    gx.drawImage(img, (c.width - img.width * s) / 2, (c.height - img.height * s) / 2, img.width * s, img.height * s);
+    badgeTex.needsUpdate = true;
+  };
+  img.src = 'images/logos/forest.png';
+  const badge = framed(0.16, 0.224, badgeTex);
+  badge.position.set(SHELVES.x, y + 0.01, z);
+  g.add(badge);
+
+  // Teenage Cancer Trust, as a simple text mark.
+  const tctTex = plaqueTex((gx, w, h) => {
+    gx.fillStyle = '#3d2a7d';
+    gx.textAlign = 'center';
+    gx.font = '800 74px Inter, system-ui, sans-serif';
+    gx.fillText('teenage', w / 2, h / 2 - 70);
+    gx.fillText('cancer', w / 2, h / 2 + 10);
+    gx.fillText('trust', w / 2, h / 2 + 90);
+  });
+  const tct = framed(0.16, 0.224, tctTex);
+  tct.position.set(SHELVES.x + 0.72, y + 0.01, z);
+  g.add(tct);
 }
